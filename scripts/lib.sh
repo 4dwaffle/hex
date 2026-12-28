@@ -6,6 +6,14 @@ hex_is_windows() {
   esac
 }
 
+# The LLVM installer leaves PATH alone by default, so fall back to its standard location.
+if hex_is_windows && [ -z "${BLOOD_CC:-}" ] && ! command -v clang >/dev/null 2>&1; then
+  LLVM_BIN="$(cygpath -u "${PROGRAMFILES:-C:/Program Files}")/LLVM/bin"
+  if [ -x "$LLVM_BIN/clang.exe" ]; then
+    export PATH="$LLVM_BIN:$PATH"
+  fi
+fi
+
 BLOOD_VER="${BLOOD_VER:-0.0.25}"
 if [ -n "${BLOOD_HEX_BLOOD:-}" ]; then
   BLOOD="$BLOOD_HEX_BLOOD"

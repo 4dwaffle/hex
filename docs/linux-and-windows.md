@@ -155,7 +155,7 @@ pure-Blood `libs/hex_net/` (on Windows, `libs/hex_net/ctl_win.blood` uses `127.0
 a 256-bit token endpoint file instead of `AF_UNIX`, which Blood 0.0.23 does not yet support on Windows).
 
 Prerequisites: Git for Windows (Git Bash), LLVM Clang 16+ with `lld-link` (and `llvm-rc`, or Windows SDK
-`rc.exe`; put on `PATH` or set `BLOOD_CC`), Visual Studio 2022 Build Tools (`VC.Tools.x86.x64`) + Windows
+`rc.exe`; found on `PATH`, in `%ProgramFiles%\LLVM\bin`, or via `BLOOD_CC`), Visual Studio 2022 Build Tools (`VC.Tools.x86.x64`) + Windows
 10/11 SDK, and either CMake (plus optional Ninja) and the Vulkan SDK (`VULKAN_SDK`) to build `transcribe.cpp`
 from source, or `BLOOD_HEX_TOOLCHAIN_URL` (or `BLOOD_HEX_TOOLCHAIN_REPO` + `BLOOD_HEX_TOOLCHAIN_TAG`) to
 fetch the pinned, SHA-256-verified Vulkan + CPU `transcribe.cpp` bundle.
