@@ -224,13 +224,21 @@ find_windows_sdk_include() {
   return 1
 }
 
+# Newest app-local CRT directory under an x64 redist folder (VS 2022 ships VC143, VS 2026 VC145).
+newest_vc_crt_dir() {
+  local crt found=""
+  for crt in "$1"/Microsoft.VC14[3-9].CRT; do
+    if [ -f "$crt/vcruntime140.dll" ]; then found="$crt"; fi
+  done
+  [ -n "$found" ] || return 1
+  printf '%s\n' "$found"
+}
+
 find_windows_vc_redist_dir() {
-  local pf86 pf vswhere vs_dir redist_root cand latest=""
+  local pf86 pf vswhere vs_dir redist_root cand crt latest=""
   if [ -n "${VCToolsRedistDir:-}" ]; then
     cand="$(cygpath -u "$VCToolsRedistDir")"
-    cand="${cand%/}/x64/Microsoft.VC143.CRT"
-    if [ -f "$cand/vcruntime140.dll" ]; then
-      printf '%s\n' "$cand"
+    if newest_vc_crt_dir "${cand%/}/x64"; then
       return 0
     fi
   fi
@@ -254,8 +262,8 @@ find_windows_vc_redist_dir() {
     [ -d "$redist_root" ] || continue
     latest=""
     while IFS= read -r cand; do
-      if [ -f "$cand/x64/Microsoft.VC143.CRT/vcruntime140.dll" ]; then
-        latest="$cand/x64/Microsoft.VC143.CRT"
+      if crt="$(newest_vc_crt_dir "$cand/x64")"; then
+        latest="$crt"
       fi
     done < <(find "$redist_root" -mindepth 1 -maxdepth 1 -type d | sort -V)
     if [ -n "$latest" ]; then
@@ -561,7 +569,7 @@ if hex_is_windows; then
       done
       echo "build.sh: bundled app-local MSVC CRT (${COPIED_CRT[*]}) from $REDIST_DIR"
     else
-      echo "build.sh: note: MSVC VC143 CRT redist not found; target PCs need the Microsoft Visual C++ 2015-2022 x64 Redistributable." >&2
+      echo "build.sh: note: MSVC CRT redist (Microsoft.VC14x.CRT) not found; target PCs need the Microsoft Visual C++ v14 x64 Redistributable." >&2
     fi
   fi
 
